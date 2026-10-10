@@ -1,0 +1,255 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #04060c;
+  --color-panel: #0a0e18;
+  --color-panel-2: #0f1524;
+  --color-line: #1b2337;
+  --color-line-2: #2a3550;
+  --color-mute: #8a96b3;
+  --color-text: #e6ecff;
+  --color-cyan: #22d3ee;
+  --color-violet: #a855f7;
+  --color-gold: #f5c542;
+  --color-danger: #f87171;
+  --color-ok: #34d399;
+  --font-display: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: var(--color-text);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-cyan) 35%, transparent);
+}
+
+.glass {
+  background: color-mix(in srgb, var(--color-panel) 72%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--color-line);
+}
+
+.glow-text {
+  background: linear-gradient(92deg, #e6ecff 0%, #8be9ff 40%, #c4a2ff 75%, #f5c542 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.6rem;
+  padding: 0.5rem 0.95rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  transition: all 0.15s ease;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-panel-2);
+  color: var(--color-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover {
+  border-color: var(--color-cyan);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #0891b2, #7c3aed);
+  border-color: transparent;
+  color: white;
+}
+.btn-primary:hover {
+  filter: brightness(1.12);
+  border-color: transparent;
+}
+.btn-gold {
+  background: linear-gradient(135deg, #f5c542, #f59e0b);
+  color: #1a1203;
+  border-color: transparent;
+}
+
+.input {
+  background: var(--color-ink);
+  border: 1px solid var(--color-line-2);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  color: var(--color-text);
+  font-size: 0.875rem;
+  width: 100%;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-cyan);
+}
+
+/* ---------- Problem statement prose ---------- */
+.prose-aegis {
+  line-height: 1.75;
+  color: #cfd8f2;
+  font-size: 0.98rem;
+}
+.prose-aegis h1 {
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 1rem;
+}
+.prose-aegis h2 {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 3rem 0 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+  scroll-margin-top: 5rem;
+}
+.prose-aegis h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #b9f3ff;
+  margin: 2rem 0 0.6rem;
+  scroll-margin-top: 5rem;
+}
+.prose-aegis p {
+  margin: 0.8rem 0;
+}
+.prose-aegis a {
+  color: var(--color-cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-aegis strong {
+  color: var(--color-text);
+}
+.prose-aegis ul,
+.prose-aegis ol {
+  margin: 0.8rem 0;
+  padding-left: 1.4rem;
+}
+.prose-aegis ul {
+  list-style: disc;
+}
+.prose-aegis ol {
+  list-style: decimal;
+}
+.prose-aegis li {
+  margin: 0.3rem 0;
+}
+.prose-aegis li::marker {
+  color: var(--color-mute);
+}
+.prose-aegis code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--color-panel-2);
+  border: 1px solid var(--color-line);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.3rem;
+  color: #bde9ff;
+}
+.prose-aegis pre {
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: 0.6rem;
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+.prose-aegis pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.prose-aegis blockquote {
+  border-left: 3px solid var(--color-violet);
+  background: color-mix(in srgb, var(--color-violet) 7%, transparent);
+  padding: 0.6rem 1rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin: 1.2rem 0;
+}
+.prose-aegis table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2rem 0;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose-aegis th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-panel-2);
+  border-bottom: 1px solid var(--color-line-2);
+  padding: 0.55rem 0.75rem;
+  white-space: nowrap;
+}
+.prose-aegis td {
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.5rem 0.75rem;
+  vertical-align: top;
+}
+.prose-aegis .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.6rem 0;
+  margin: 1rem 0;
+}
+.prose-aegis .katex {
+  font-size: 1.05em;
+  color: #f1f5ff;
+}
+
+/* ---------- React Flow theming ---------- */
+.react-flow {
+  --xy-background-color: #000;
+  --xy-edge-stroke-width: 2;
+  --xy-controls-button-background-color: #0f1524;
+  --xy-controls-button-background-color-hover: #1b2337;
+  --xy-controls-button-color: #e6ecff;
+  --xy-controls-button-border-color: #1b2337;
+  --xy-minimap-background-color: #05070d;
+}
+.react-flow__handle {
+  width: 11px;
+  height: 11px;
+  border: 2px solid #000;
+}
+.react-flow__edge.selected .react-flow__edge-path,
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.react-flow__attribution {
+  background: transparent !important;
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

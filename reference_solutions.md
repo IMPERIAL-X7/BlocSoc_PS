@@ -50,7 +50,7 @@ Final = max(Part A, Part B);  Part B requires II < 10
 | (A-vm) | A | `z = r + e(V − m)` shortcut (note under A3) | 10 | 1420 | 16 | ✅ | ❌ | 12.1 |
 | **B1** | B | A1 + `PIPE(MOD_EXP, 2)` | 5 | 1585 | 17 | ✅ | ✅ | **100.0** |
 | **B2** | B | 3-way TRNG banks + `PIPE(EXP,5)` + `PIPE(HASH,2)` | 2 | 2857 | 18 | ✅ | ✅ | **99.3** |
-| **B3** | B | II = 1 by replication only (10 EXP, 3 HASH, …) | 1 | 8105 | 23 | ✅ | ✅ | **70.0** |
+| **B3** | B | II = 1 by replication only (10 EXP, 3 HASH, …) | 1 | 8175 | 23 | ✅ | ✅ | **70.0** |
 | (B4) | B | II = 1 fully pipelined (note under B3) | 1 | 4269 | 20 | ✅ | ✅ | 98.9 |
 
 Negative tests the simulator also rejects:
@@ -300,13 +300,15 @@ Each compute bank sits between a DEMUX and a MUX:
 |---|---|
 | 2 × TRNG bank (5 × 250 + MUX_5 50) | 2600 |
 | MOD_EXP bank: 10 × 400 + DEMUX/MUX 200 | 4200 |
-| HASH bank: 3 × 150 + 60 | 510 |
-| 2 × MUL bank (2 × 100 + 40) | 480 |
+| HASH bank: 3 × 150 + MUX_3 30 + **two** DEMUX_3 (one per input: C, ID) 60 | 540 |
+| 2 × MUL bank (2 × 100 + MUX_2 20 + two DEMUX_2 40) | 520 |
 | VAULT + ADD + SUB | 140 |
 | DELAY 12 + 21 + 1 + 1 = 35 cycles | 175 |
-| **Total** | **8105 G**, Lat 23, **II 1** |
+| **Total** | **8175 G**, Lat 23, **II 1** |
 
-This is the "throw hardware at it" answer. It works, but it's 5× the area of B1 for 5× the throughput. With `A^1.5`, that lands it on the band floor.
+(Each input port of a copied unit needs its own DEMUX, which is why HASH and MUL banks cost more than EXP's single-input bank.)
+
+This is the "throw hardware at it" answer. It works, but it's about 5× the area of B1 for 5× the throughput. With `A^1.5`, that lands it on the band floor.
 
 **Note on B4** (98.9 points): reaching II = 1 the smart way scores almost the maximum.
 - Pipeline instead of copying: `PIPE(EXP,10)`, `PIPE(HASH,3)` and `PIPE(MUL,2)`.

@@ -410,7 +410,7 @@ Full diagrams, schedules and costs are in `reference_solutions.md`. Every result
 | B1 | A1 with `PIPE(EXP, 2)` | 5 | 1585 | 17 | ✓ | ✓ | 100.0 |
 | B2 | TRNG banks ×3, `PIPE(EXP, 5)`, `PIPE(HASH, 2)` | 2 | 2857 | 18 | ✓ | ✓ | 99.3 |
 | B4 | TRNG banks ×5, `PIPE(EXP, 10 / HASH, 3 / MUL, 2)` | 1 | 4269 | 20 | ✓ | ✓ | 98.9 |
-| B3 | II = 1 by copying units only | 1 | 8105 | 23 | ✓ | ✓ | 70.0 |
+| B3 | II = 1 by copying units only | 1 | 8175 | 23 | ✓ | ✓ | 70.0 |
 
 ---
 
