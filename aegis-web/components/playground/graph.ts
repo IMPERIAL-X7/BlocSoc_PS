@@ -1,11 +1,13 @@
 import type { Edge, Node } from "@xyflow/react";
 import { CompType, NodeConfig, Part, PortType, defaultConfig, inputsOf, outputsOf } from "@/lib/aegis/components";
-import type { CircuitGraph } from "@/lib/aegis/evaluate";
+import type { CircuitGraph, NodeTiming } from "@/lib/aegis/evaluate";
 
 export interface CircuitData extends Record<string, unknown> {
   type: CompType;
   config: NodeConfig;
   error?: boolean;
+  /** Timing of request #0 from the last run (shown as badges on the ports). */
+  timing?: NodeTiming;
 }
 export type FlowNode = Node<CircuitData, "circuit">;
 
@@ -78,7 +80,7 @@ export function loadDraft(part: Part): Draft | null {
     if (!raw) return null;
     const d = JSON.parse(raw) as Draft;
     if (!Array.isArray(d.nodes) || !Array.isArray(d.edges)) return null;
-    d.nodes = d.nodes.map((n) => ({ ...n, selected: false, data: { ...n.data, error: false } }));
+    d.nodes = d.nodes.map((n) => ({ ...n, selected: false, data: { type: n.data.type, config: n.data.config } }));
     return d;
   } catch {
     return null;

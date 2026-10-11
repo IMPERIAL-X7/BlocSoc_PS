@@ -85,6 +85,14 @@ function CircuitNodeImpl({ data, selected }: NodeProps<FlowNode>) {
   const h = Math.max(golden ? 44 : 64, head + rows * ROW + 8);
   const cfg = configLine(data.type, data.config);
   const portTop = (i: number, n: number) => (n === 1 ? h / 2 : head + 4 + i * ROW + ROW / 2);
+  const t = data.timing;
+  const latest = t ? Math.max(...(Object.values(t.inputs).filter((x) => x != null) as number[]), -Infinity) : 0;
+  const inBadge = (port: string) => {
+    if (!t) return null;
+    const at = t.inputs[port];
+    const bad = at == null ? data.type !== "MUX" : t.skewed && at !== latest;
+    return { text: at == null ? (data.type === "MUX" ? "·" : "never") : `@${at}`, bad };
+  };
 
   return (
     <div className="relative select-none" style={{ width: w, height: h }}>
@@ -119,6 +127,17 @@ function CircuitNodeImpl({ data, selected }: NodeProps<FlowNode>) {
               {p.name}
             </span>
           )}
+          {(() => {
+            const b = inBadge(p.name);
+            return b ? (
+              <span
+                className={`pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded px-1 font-mono text-[9px] font-semibold ${b.bad ? "bg-danger text-black" : "bg-white/10 text-white/70"}`}
+                style={{ top: portTop(i, ins.length) - 16 }}
+              >
+                {b.text}
+              </span>
+            ) : null;
+          })()}
         </div>
       ))}
       {outs.map((p, i) => (
@@ -132,6 +151,14 @@ function CircuitNodeImpl({ data, selected }: NodeProps<FlowNode>) {
           {outs.length > 1 && (
             <span className="pointer-events-none absolute right-2 font-mono text-[9px] text-white/60" style={{ top: portTop(i, outs.length) - 7 }}>
               {p.name}
+            </span>
+          )}
+          {t && i === 0 && (
+            <span
+              className={`pointer-events-none absolute left-full ml-2 whitespace-nowrap rounded px-1 font-mono text-[9px] font-semibold ${t.out == null ? "bg-danger/80 text-black" : "bg-cyan/15 text-cyan"}`}
+              style={{ top: portTop(i, outs.length) - 16 }}
+            >
+              {t.out == null ? "no output" : `→@${t.out}`}
             </span>
           )}
         </div>

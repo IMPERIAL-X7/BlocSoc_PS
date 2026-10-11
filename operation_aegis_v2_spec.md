@@ -193,7 +193,7 @@ This is how `n` TRNG copies feed one `MUX_n`.
 2. **Request tags.** Every value carries the index `i` of its request (tags are free).
    - A unit whose inputs carry **different** tags is an error: the circuit mixes requests.
    - A unit that receives **some but not all** inputs on a cycle is an error: the inputs are desynchronized (Trap 1).
-3. **Busy period.** After a unit copy starts, it cannot start again for `β` cycles. Starting earlier is an error.
+3. **Busy period.** After a unit copy starts, it cannot start again for `β` cycles. Starting earlier is a correctness error, not a slowdown: the unit would have to drop or overwrite work in progress. So every unit must satisfy `β ≤ II`, directly, through PIPE, or through copies behind DEMUX/MUX.
 4. **Wiring.**
    - Every input port takes exactly one wire.
    - An output may fan out to any number of inputs for free.

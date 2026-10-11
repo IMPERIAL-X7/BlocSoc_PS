@@ -1,7 +1,7 @@
 "use client";
 
 import { SPECS } from "@/lib/aegis/components";
-import { T0, type EvalResult } from "@/lib/aegis/evaluate";
+import { T0, type EvalResult, type Issue as EvalIssue } from "@/lib/aegis/evaluate";
 import { BANDS } from "@/lib/aegis/scoring";
 
 export interface RunResult {
@@ -9,6 +9,8 @@ export interface RunResult {
   res: EvalResult;
   points: number;
   at: number;
+  /** The circuit was edited after this run. */
+  stale?: boolean;
 }
 
 function Chip({ ok, label, na }: { ok: boolean; label: string; na?: boolean }) {
@@ -53,6 +55,11 @@ export default function ResultsPanel({ run, onFocus }: { run: RunResult | null; 
         </div>
       </div>
 
+      {run.stale && (
+        <div className="rounded-lg border border-gold/30 bg-gold/5 px-3 py-2 text-xs text-gold">
+          You changed the circuit after this run. Run the preview again to update the results.
+        </div>
+      )}
       <div className="flex flex-wrap gap-1.5">
         <Chip ok={r.valid} label="Valid graph" />
         <Chip ok={r.correct} label="Correct" na={!r.valid} />
@@ -82,17 +89,11 @@ export default function ResultsPanel({ run, onFocus }: { run: RunResult | null; 
         ))}
       </div>
 
-      {r.errors.length > 0 && (
-        <Section title={`Errors (${r.errors.length}${r.errors.length >= 40 ? "+" : ""})`} tone="danger">
-          {r.errors.map((e, i) => (
-            <Issue key={i} text={e.msg} nodeId={e.nodeId} onFocus={onFocus} />
-          ))}
-        </Section>
-      )}
+      {r.errors.length > 0 && <Diagnosis issues={r.errors} requests={r.requests} onFocus={onFocus} />}
       {r.security.length > 0 && (
         <Section title="Security audit" tone="danger">
           {r.security.map((e, i) => (
-            <Issue key={i} badge={e.rule} text={e.msg} nodeId={e.nodeId} onFocus={onFocus} />
+            <IssueCard key={i} issue={e} badge={e.rule} requests={r.requests} onFocus={onFocus} />
           ))}
         </Section>
       )}
@@ -150,14 +151,61 @@ function Section({ title, tone, children }: { title: string; tone?: "danger"; ch
   );
 }
 
-function Issue({ text, nodeId, badge, onFocus }: { text: string; nodeId?: string; badge?: string; onFocus: (id: string) => void }) {
+function Diagnosis({ issues, requests, onFocus }: { issues: EvalIssue[]; requests: number; onFocus: (id: string) => void }) {
+  const roots = issues.filter((e) => !e.followOn);
+  const follow = issues.filter((e) => e.followOn);
   return (
-    <button
-      onClick={() => nodeId && onFocus(nodeId)}
-      className={`flex w-full gap-2 rounded-md border border-danger/20 bg-danger/5 px-2.5 py-1.5 text-left text-xs leading-snug ${nodeId ? "hover:border-danger/50" : "cursor-default"}`}
-    >
-      {badge && <span className="h-fit rounded bg-danger/20 px-1 font-mono text-[10px] font-bold text-danger">{badge}</span>}
-      <span className="text-text/90">{text}</span>
-    </button>
+    <div className="space-y-2">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-danger">
+        {roots.length === 1 ? "Root cause" : `Root causes (${roots.length})`}
+      </div>
+      <p className="text-[11px] leading-snug text-mute">
+        Fix these first. Red badges on the canvas show when each input of request #0 arrived (cycles after its ID).
+      </p>
+      {roots.map((e, i) => (
+        <IssueCard key={i} issue={e} requests={requests} onFocus={onFocus} />
+      ))}
+      {follow.length > 0 && (
+        <details className="group rounded-lg border border-line bg-ink/40">
+          <summary className="cursor-pointer list-none px-3 py-2 text-xs text-mute hover:text-text">
+            <span className="mr-1 inline-block transition group-open:rotate-90">▸</span>
+            {follow.length} follow-on problem{follow.length > 1 ? "s" : ""}: these usually disappear once the root cause is fixed
+          </summary>
+          <div className="space-y-1.5 px-2 pb-2">
+            {follow.map((e, i) => (
+              <IssueCard key={i} issue={e} requests={requests} onFocus={onFocus} muted />
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function IssueCard({ issue, badge, requests, onFocus, muted }: { issue: EvalIssue; badge?: string; requests: number; onFocus: (id: string) => void; muted?: boolean }) {
+  const name = issue.nodeType ? (SPECS[issue.nodeType].golden ? (issue.nodeType === "ID" ? "ID" : `Output ${SPECS[issue.nodeType].title}`) : SPECS[issue.nodeType].title) : null;
+  return (
+    <div className={`rounded-lg border px-3 py-2 text-xs leading-snug ${muted ? "border-line bg-panel-2/40" : "border-danger/30 bg-danger/5"}`}>
+      <div className="mb-1 flex items-center gap-1.5">
+        {badge && <span className="rounded bg-danger/20 px-1 font-mono text-[10px] font-bold text-danger">{badge}</span>}
+        {name && issue.nodeId && (
+          <button onClick={() => onFocus(issue.nodeId!)} className="rounded border border-line-2 bg-ink px-1.5 py-0.5 font-mono text-[10px] font-semibold text-text hover:border-cyan" title="Show on canvas">
+            {name} ⌖
+          </button>
+        )}
+        {issue.count != null && issue.count > 1 && (
+          <span className="ml-auto font-mono text-[10px] text-mute">
+            {issue.count >= requests ? "every request" : `${issue.count} / ${requests} requests`}
+          </span>
+        )}
+      </div>
+      <div className={muted ? "text-text/70" : "text-text/90"}>{issue.msg}</div>
+      {issue.hint && (
+        <div className={`mt-1.5 rounded-md px-2 py-1.5 ${muted ? "text-mute" : "bg-cyan/5 text-cyan/90"}`}>
+          <span className="font-semibold">Fix: </span>
+          {issue.hint}
+        </div>
+      )}
+    </div>
   );
 }

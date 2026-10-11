@@ -17,10 +17,12 @@ import {
   useUpdateNodeInternals,
   type Connection,
   type Edge,
+  type EdgeChange,
   type IsValidConnection,
+  type NodeChange,
 } from "@xyflow/react";
 import { CompType, NodeConfig, Part, SPECS, costOf, inputsOf, outputsOf } from "@/lib/aegis/components";
-import { evaluate } from "@/lib/aegis/evaluate";
+import { evaluate, type NodeTiming } from "@/lib/aegis/evaluate";
 import { REFERENCE_J, points, type Category } from "@/lib/aegis/scoring";
 import CircuitNode from "./CircuitNode";
 import Palette from "./Palette";
@@ -47,6 +49,8 @@ function Editor({ loggedIn }: { loggedIn: boolean }) {
   const [drawer, setDrawer] = useState(true);
   const [tab, setTab] = useState<"inspect" | "results">("inspect");
   const [run, setRun] = useState<RunResult | null>(null);
+  const [timing, setTiming] = useState<Record<string, NodeTiming> | null>(null);
+  const [showTiming, setShowTiming] = useState(true);
   const [busy, setBusy] = useState<null | "preview" | "submit">(null);
   const [toast, setToast] = useState<{ text: string; tone: "ok" | "err" } | null>(null);
   const [jStar, setJStar] = useState<Record<Exclude<Category, "FAIL">, number>>(REFERENCE_J);
@@ -116,6 +120,36 @@ function Editor({ loggedIn }: { loggedIn: boolean }) {
   );
 
   // ---- editing ----
+  /** The circuit changed: last run's badges/highlights no longer describe it. */
+  const invalidate = useCallback(() => {
+    setTiming(null);
+    setRun((r) => (r && !r.stale ? { ...r, stale: true } : r));
+    setNodes((ns) => (ns.some((n) => n.data.error || n.data.timing) ? ns.map((n) => ({ ...n, data: { type: n.data.type, config: n.data.config } })) : ns));
+  }, [setNodes]);
+
+  const handleNodesChange = useCallback(
+    (changes: NodeChange<FlowNode>[]) => {
+      onNodesChange(changes);
+      if (changes.some((c) => c.type === "remove" || c.type === "add")) invalidate();
+    },
+    [onNodesChange, invalidate],
+  );
+  const handleEdgesChange = useCallback(
+    (changes: EdgeChange[]) => {
+      onEdgesChange(changes);
+      if (changes.some((c) => c.type === "remove" || c.type === "add")) invalidate();
+    },
+    [onEdgesChange, invalidate],
+  );
+
+  useEffect(() => {
+    setNodes((ns) =>
+      ns.map((n) => {
+        const t = showTiming && timing ? timing[n.id] : undefined;
+        return n.data.timing === t ? n : { ...n, data: { ...n.data, timing: t } };
+      }),
+    );
+  }, [timing, showTiming, setNodes]);
   const addNode = useCallback(
     (type: CompType, pos?: { x: number; y: number }) => {
       if (SPECS[type].golden && nodes.some((n) => n.data.type === type)) return flash(`Only one ${SPECS[type].title} is allowed.`, "err");
@@ -155,10 +189,17 @@ function Editor({ loggedIn }: { loggedIn: boolean }) {
     [edges, nodeMap],
   );
 
-  const onConnect = useCallback((c: Connection) => setEdges((es) => addEdge({ ...c, id: `e_${c.source}_${c.sourceHandle}_${c.target}_${c.targetHandle}` }, es)), [setEdges]);
+  const onConnect = useCallback(
+    (c: Connection) => {
+      setEdges((es) => addEdge({ ...c, id: `e_${c.source}_${c.sourceHandle}_${c.target}_${c.targetHandle}` }, es));
+      invalidate();
+    },
+    [setEdges, invalidate],
+  );
 
   const updateConfig = useCallback(
     (id: string, cfg: NodeConfig) => {
+      invalidate();
       setNodes((ns) => ns.map((n) => (n.id === id ? { ...n, data: { ...n.data, config: cfg, error: false } } : n)));
       const n = nodeMap.get(id);
       if (n && (n.data.type === "MUX" || n.data.type === "DEMUX")) {
@@ -168,15 +209,16 @@ function Editor({ loggedIn }: { loggedIn: boolean }) {
         setTimeout(() => updateNodeInternals(id), 0);
       }
     },
-    [setNodes, setEdges, nodeMap, updateNodeInternals],
+    [setNodes, setEdges, nodeMap, updateNodeInternals, invalidate],
   );
 
   const deleteNode = useCallback(
     (id: string) => {
       setNodes((ns) => ns.filter((n) => n.id !== id));
       setEdges((es) => es.filter((e) => e.source !== id && e.target !== id));
+      invalidate();
     },
-    [setNodes, setEdges],
+    [setNodes, setEdges, invalidate],
   );
 
   const focusNode = useCallback(
@@ -188,6 +230,7 @@ function Editor({ loggedIn }: { loggedIn: boolean }) {
   );
 
   function markErrors(res: RunResult["res"]) {
+    setTiming(res.timing ?? null);
     const bad = new Set([...res.errors, ...res.security].map((e) => e.nodeId).filter(Boolean) as string[]);
     setNodes((ns) => ns.map((n) => (n.data.error === bad.has(n.id) ? n : { ...n, data: { ...n.data, error: bad.has(n.id) } })));
   }
@@ -297,6 +340,13 @@ function Editor({ loggedIn }: { loggedIn: boolean }) {
         </div>
         <div className="hidden text-xs text-mute md:block">{part === "A" ? "Base primitives · II fixed at 10" : "MUX / DEMUX / PIPE unlocked · must be secure"}</div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button
+            className={`btn ${showTiming ? "border-cyan/60 text-cyan" : ""}`}
+            onClick={() => setShowTiming((v) => !v)}
+            title="Show when each input of request #0 arrives (after a run)"
+          >
+            ⏱ Timing {showTiming ? "on" : "off"}
+          </button>
           <button className="btn" onClick={exportJson} title="Download circuit as JSON">Export</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>Import</button>
           <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])} />
@@ -318,8 +368,8 @@ function Editor({ loggedIn }: { loggedIn: boolean }) {
             nodes={nodes}
             edges={styledEdges}
             nodeTypes={nodeTypes}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
+            onNodesChange={handleNodesChange}
+            onEdgesChange={handleEdgesChange}
             onConnect={onConnect}
             isValidConnection={isValidConnection}
             onNodeClick={() => setTab("inspect")}

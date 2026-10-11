@@ -162,7 +162,7 @@ Strides let $n$ TRNG copies take turns feeding one `MUX`.
 2. **Request tags.** Every value carries the index $i$ of its request.
    - If a unit's inputs carry *different* tags, the circuit is mixing requests. That is an error.
    - If a unit receives *some but not all* of its inputs on a cycle, they are desynchronized. That is also an error.
-3. **Busy period.** After a unit starts, it cannot start again for $\beta$ cycles.
+3. **Busy period.** After a unit starts, it cannot start again for $\beta$ cycles. If requests reach a unit more often than every $\beta$ cycles, the circuit is **incorrect**, not just slower: the unit would have to drop or overwrite work in progress. Every unit on the path must therefore satisfy $\beta \le \mathrm{II}$, either directly, by pipelining, or by using several copies behind `DEMUX`/`MUX`.
 4. **Wiring.**
    - Each input port takes exactly one wire.
    - An output can fan out to any number of inputs, for free.
