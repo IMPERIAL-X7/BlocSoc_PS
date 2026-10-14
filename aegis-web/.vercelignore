@@ -1,0 +1,5 @@
+# Organizer-only reference circuits and tests: never upload.
+scripts/
+.env*
+node_modules
+.next

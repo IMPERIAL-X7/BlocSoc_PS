@@ -48,7 +48,7 @@ export default function ResultsPanel({ run, onFocus }: { run: RunResult | null; 
           </div>
         </div>
         <div className="text-right">
-          <div className={`font-mono text-2xl font-bold ${cat === "FAIL" ? "text-danger" : cat === "B" ? "text-gold" : cat === "A_SECURE" ? "text-cyan" : "text-orange-300"}`}>
+          <div className={`font-mono text-2xl font-bold ${cat === "FAIL" ? "text-danger" : cat === "B" ? "text-violet" : cat === "A_SECURE" ? "text-cyan" : "text-orange-300"}`}>
             {run.points.toFixed(2)}
           </div>
           <div className="text-[10px] uppercase tracking-wider text-mute">{run.source === "server" ? "points" : "est. points"}</div>

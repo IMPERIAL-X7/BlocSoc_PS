@@ -312,15 +312,15 @@ function Editor({ loggedIn }: { loggedIn: boolean }) {
   }
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] flex-col">
+    <div className="flex h-[calc(100vh-4rem)] flex-col">
       {/* toolbar */}
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-panel px-3 py-2">
-        <div className="flex rounded-lg border border-line-2 p-0.5">
+        <div className="flex rounded-full border border-line-2 p-0.5">
           {(["A", "B"] as Part[]).map((p) => (
             <button
               key={p}
               onClick={() => switchPart(p)}
-              className={`rounded-md px-3 py-1 text-sm font-semibold transition ${part === p ? (p === "A" ? "bg-cyan/20 text-cyan" : "bg-gold/20 text-gold") : "text-mute hover:text-text"}`}
+              className={`rounded-full px-3.5 py-1 text-sm font-semibold transition ${part === p ? (p === "A" ? "bg-cyan/15 text-cyan" : "bg-violet/15 text-violet") : "text-mute hover:text-text"}`}
             >
               Part {p}
             </button>

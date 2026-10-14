@@ -25,7 +25,7 @@ function fmtJ(j: number) {
 
 function ScoreCell({ entry, part }: { entry: PartEntry | null; part: "A" | "B" }) {
   if (!entry) return <span className="text-mute/50">—</span>;
-  const tone = entry.category === "A_INSECURE" ? "text-danger" : part === "B" ? "text-gold" : "text-cyan";
+  const tone = entry.category === "A_INSECURE" ? "text-danger" : part === "B" ? "text-violet" : "text-cyan";
   return (
     <span tabIndex={0} className="group relative inline-flex cursor-help items-center gap-1.5 outline-none">
       <span className={`font-mono text-[15px] font-semibold tabular-nums ${tone}`}>{entry.points.toFixed(2)}</span>
@@ -69,7 +69,7 @@ export default function Leaderboard({ initial, me }: { initial: LeaderboardData;
     <section id="leaderboard" className="relative mx-auto max-w-6xl px-4 pb-24">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-3xl font-bold">Leaderboard</h2>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Leader<span className="text-blue-400">board.</span></h2>
           <p className="mt-1 text-sm text-mute">
             Best submission per team in each part. Hover a score for area, latency and II. Total = max(Part A, Part B).
           </p>

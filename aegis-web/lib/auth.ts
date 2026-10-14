@@ -18,7 +18,10 @@ export const SESSION_COOKIE = "aegis_session";
 const MAX_AGE = 60 * 60 * 24 * 14;
 
 function secret(): string {
-  return process.env.AUTH_SECRET || "dev-only-insecure-secret-change-me";
+  const s = process.env.AUTH_SECRET;
+  if (s) return s;
+  if (process.env.NODE_ENV === "production") throw new Error("AUTH_SECRET is not set");
+  return "dev-only-insecure-secret-change-me";
 }
 
 function b64url(s: string): string {
