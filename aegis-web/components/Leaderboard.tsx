@@ -71,7 +71,7 @@ export default function Leaderboard({ initial, me }: { initial: LeaderboardData;
         <div>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Leader<span className="text-blue-400">board.</span></h2>
           <p className="mt-1 text-sm text-mute">
-            Best submission per team in each part. Hover a score for area, latency and II. Total = max(Part A, Part B).
+            Best submission per participant in each part. Total = the better of the two. Equal totals are ranked by who submitted first. Hover a score for its area, latency and II.
           </p>
         </div>
         <div className="text-xs text-mute">Updated {new Date(data.updatedAt).toLocaleTimeString("en-IN")} · refreshes every 30 s</div>

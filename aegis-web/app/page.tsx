@@ -3,6 +3,8 @@ import Link from "next/link";
 import CircuitBackground from "@/components/CircuitBackground";
 import Countdown from "@/components/Countdown";
 import Leaderboard from "@/components/Leaderboard";
+import ZkpPipeline from "@/components/ZkpPipeline";
+import HomeSections from "@/components/HomeSections";
 import { getLeaderboard } from "@/lib/leaderboard";
 import { getSession } from "@/lib/auth";
 import { DEADLINE_ISO } from "@/lib/config";
@@ -17,8 +19,8 @@ export default async function Home() {
     <main>
       <section className="relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center overflow-hidden px-4 py-16">
         <CircuitBackground />
-        <div className="relative z-10 flex max-w-5xl flex-col items-center text-center">
-          <Image src="/blocsoc-logo.png" alt="BlocSoc" width={104} height={104} priority className="mb-7 animate-float" />
+        <div className="relative z-10 flex w-full max-w-5xl flex-col items-center text-center">
+          <Image src="/blocsoc-logo.png" alt="BlocSoc" width={84} height={84} priority className="mb-6 animate-float" />
           <p className="mb-3 text-sm font-medium uppercase tracking-[0.25em] text-blue-400">BlocSoc IITD presents</p>
           <h1 className="text-5xl font-bold tracking-tight text-white sm:text-7xl">
             Operation <span className="text-blue-400">Aegis.</span>
@@ -28,7 +30,11 @@ export default async function Home() {
             prover in silicon that is correct, leaks nothing, and is small.
           </p>
 
-          <div className="mt-12">
+          <div className="mt-10 w-full flex justify-center">
+            <ZkpPipeline />
+          </div>
+
+          <div className="mt-8">
             <Countdown deadlineIso={DEADLINE_ISO} />
           </div>
 
@@ -48,6 +54,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <HomeSections />
 
       <Leaderboard initial={data} me={session?.uid ?? null} />
 

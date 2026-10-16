@@ -81,11 +81,14 @@ export async function getLeaderboard(): Promise<LeaderboardData> {
   const list: LeaderboardRow[] = [...best].map(([userId, e]) => {
     const A = toEntry(e.A), B = toEntry(e.B);
     const total = finalScore(A?.points ?? 0, B?.points ?? 0);
-    const times = [A?.at, B?.at].filter(Boolean) as string[];
-    return { rank: 0, userId, name: e.name, time: times.sort().at(-1)!, attempts: attempts.get(userId) ?? 0, A, B, total };
+    // The time that counts is when the score that decides the ranking was achieved.
+    const deciding = [A, B].filter((p): p is PartEntry => !!p && Math.abs(p.points - total) < 1e-9);
+    const time = deciding.map((p) => p.at).sort()[0];
+    return { rank: 0, userId, name: e.name, time, attempts: attempts.get(userId) ?? 0, A, B, total };
   });
+  // Higher total first; equal totals are ranked by who got there first (earlier submission wins).
   list.sort((a, b) => b.total - a.total || a.time.localeCompare(b.time));
-  list.forEach((r, i) => (r.rank = i > 0 && Math.abs(list[i - 1].total - r.total) < 1e-9 ? list[i - 1].rank : i + 1));
+  list.forEach((r, i) => (r.rank = i + 1));
 
   return { rows: list, jStar, totalSubmissions, storage: store.kind, updatedAt: new Date().toISOString() };
 }

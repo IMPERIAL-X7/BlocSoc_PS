@@ -1,11 +1,9 @@
 /**
- * PLACEHOLDER AUTH PROVIDER.
- * Users sign in with a display name + email; the session is an HMAC-signed cookie.
- * Replace `signIn` / `getSession` with the real provider (e.g. Supabase Auth, Google, IITD OAuth)
- * once the details are available. Everything else in the app only depends on `getSession()`.
+ * Session handling. Users create an account (name + @iitd.ac.in email + password, see lib/accounts.ts)
+ * and receive an HMAC-signed session cookie that keeps them logged in for 14 days.
  */
 import "server-only";
-import { createHash, createHmac, timingSafeEqual } from "crypto";
+import { createHmac, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 
 export interface Session {
@@ -14,7 +12,8 @@ export interface Session {
   email: string;
 }
 
-export const SESSION_COOKIE = "aegis_session";
+// v2: cookies issued by the old name-only placeholder login are no longer accepted.
+export const SESSION_COOKIE = "aegis_session_v2";
 const MAX_AGE = 60 * 60 * 24 * 14;
 
 function secret(): string {
@@ -56,12 +55,6 @@ export function decodeSession(token: string | undefined): Session | null {
 export async function getSession(): Promise<Session | null> {
   const jar = await cookies();
   return decodeSession(jar.get(SESSION_COOKIE)?.value);
-}
-
-/** Placeholder sign-in: derive a stable user id from the email. */
-export function placeholderSignIn(name: string, email: string): Session {
-  const uid = "u_" + createHash("sha256").update(email.trim().toLowerCase()).digest("hex").slice(0, 16);
-  return { uid, name: name.trim().slice(0, 40), email: email.trim().toLowerCase() };
 }
 
 export const cookieOptions = {
